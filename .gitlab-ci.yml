@@ -21,7 +21,9 @@ before_script:
 # Terraform format check
 tf:fmt:
   stage: validate
-  image: hashicorp/terraform:${TF_VERSION}
+  image:
+    name: hashicorp/terraform:${TF_VERSION}
+    entrypoint: [""]
   script:
     - terraform fmt -check -recursive
   allow_failure: true
@@ -29,7 +31,9 @@ tf:fmt:
 # Terraform validation
 tf:validate:
   stage: validate
-  image: hashicorp/terraform:${TF_VERSION}
+  image:
+    name: hashicorp/terraform:${TF_VERSION}
+    entrypoint: [""]
   script:
     - terraform init -backend=false
     - terraform validate
@@ -37,27 +41,31 @@ tf:validate:
 # Terraform plan
 tf:plan:
   stage: plan
-  image: hashicorp/terraform:${TF_VERSION}
+  image:
+    name: hashicorp/terraform:${TF_VERSION}
+    entrypoint: [""]
   script:
     - terraform init
     - terraform plan -out=tfplan -var-file=variables.tfvars
   artifacts:
     paths:
-      - ${TF_ROOT}/tfplan
-      - ${TF_ROOT}/.terraform/
+      - tfplan
+      - .terraform/
     expire_in: 1 week
   when: manual
 
 # Terraform apply
 tf:apply:
   stage: apply
-  image: hashicorp/terraform:${TF_VERSION}
+  image:
+    name: hashicorp/terraform:${TF_VERSION}
+    entrypoint: [""]
   environment:
     name: production
     action: prepare
   script:
     - terraform init
-    - terraform apply -var-file=variables.tfvars -auto-approve
+    - terraform apply tfplan
   dependencies:
     - tf:plan
   when: manual
@@ -67,7 +75,9 @@ tf:apply:
 # Terraform destroy
 tf:destroy:
   stage: destroy
-  image: hashicorp/terraform:${TF_VERSION}
+  image:
+    name: hashicorp/terraform:${TF_VERSION}
+    entrypoint: [""]
   environment:
     name: production
     action: stop
