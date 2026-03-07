@@ -46,11 +46,9 @@ tf:plan:
       - ${TF_ROOT}/tfplan
       - ${TF_ROOT}/.terraform/
     expire_in: 1 week
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_BRANCH =~ /^(develop|staging)$/'
-
+  when:
+    - manual
+    
 # Terraform apply
 tf:apply:
   stage: apply
@@ -63,11 +61,10 @@ tf:apply:
     - terraform apply -var-file=variables.tfvars -auto-approve
   dependencies:
     - tf:plan
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual
+  when:
+    - manual
   only:
-    - main
+    - master
 
 # Terraform destroy
 tf:destroy:
@@ -79,8 +76,7 @@ tf:destroy:
   script:
     - terraform init
     - terraform destroy -var-file=variables.tfvars -auto-approve
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual
+  when:
+    - manual
   only:
-    - main
+    - master
