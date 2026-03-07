@@ -1,0 +1,86 @@
+stages:
+  - validate
+  - plan
+  - apply
+  - destroy
+
+variables:
+  TF_ROOT: ${CI_PROJECT_DIR}
+  TF_VERSION: "1.5"
+  TF_IN_AUTOMATION: "true"
+
+cache:
+  key: ${TF_ROOT}
+  paths:
+    - ${TF_ROOT}/.terraform/
+
+before_script:
+  - cd ${TF_ROOT}
+  - terraform --version
+
+# Terraform format check
+tf:fmt:
+  stage: validate
+  image: hashicorp/terraform:${TF_VERSION}
+  script:
+    - terraform fmt -check -recursive
+  allow_failure: true
+
+# Terraform validation
+tf:validate:
+  stage: validate
+  image: hashicorp/terraform:${TF_VERSION}
+  script:
+    - terraform init -backend=false
+    - terraform validate
+
+# Terraform plan
+tf:plan:
+  stage: plan
+  image: hashicorp/terraform:${TF_VERSION}
+  script:
+    - terraform init
+    - terraform plan -out=tfplan -var-file=variables.tfvars
+  artifacts:
+    paths:
+      - ${TF_ROOT}/tfplan
+      - ${TF_ROOT}/.terraform/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_BRANCH =~ /^(develop|staging)$/'
+
+# Terraform apply
+tf:apply:
+  stage: apply
+  image: hashicorp/terraform:${TF_VERSION}
+  environment:
+    name: production
+    action: prepare
+  script:
+    - terraform init
+    - terraform apply -var-file=variables.tfvars -auto-approve
+  dependencies:
+    - tf:plan
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  only:
+    - main
+
+# Terraform destroy
+tf:destroy:
+  stage: destroy
+  image: hashicorp/terraform:${TF_VERSION}
+  environment:
+    name: production
+    action: stop
+  script:
+    - terraform init
+    - terraform destroy -var-file=variables.tfvars -auto-approve
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+  only:
+    - main
