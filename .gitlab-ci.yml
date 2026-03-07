@@ -46,9 +46,8 @@ tf:plan:
       - ${TF_ROOT}/tfplan
       - ${TF_ROOT}/.terraform/
     expire_in: 1 week
-  when:
-    - manual
-    
+  when: manual
+
 # Terraform apply
 tf:apply:
   stage: apply
@@ -61,8 +60,7 @@ tf:apply:
     - terraform apply -var-file=variables.tfvars -auto-approve
   dependencies:
     - tf:plan
-  when:
-    - manual
+  when: manual
   only:
     - master
 
@@ -76,7 +74,6 @@ tf:destroy:
   script:
     - terraform init
     - terraform destroy -var-file=variables.tfvars -auto-approve
-  when:
-    - manual
+  when: manual
   only:
     - master
