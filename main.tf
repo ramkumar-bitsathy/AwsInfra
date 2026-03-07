@@ -17,6 +17,8 @@ module "launch_template" {
   launch_template_name                    = var.launch_template_name
   launch_template_name_prefix             = var.launch_template_name_prefix
   ami_id                                  = var.ami_id
+  search_ami                              = var.search_ami
+  ami_search_string                       = var.ami_search_string
   instance_type                           = var.instance_type
   iam_instance_profile_arn                = var.iam_instance_profile_arn
   associate_public_ip_address             = var.associate_public_ip_address

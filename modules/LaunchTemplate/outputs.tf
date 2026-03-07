@@ -12,3 +12,7 @@ output "launch_template_name" {
   description = "The name of the launch template"
   value       = aws_launch_template.main.name
 }
+
+output "ami_id" {
+  value = data.aws_ami.amazon_linux.id
+}

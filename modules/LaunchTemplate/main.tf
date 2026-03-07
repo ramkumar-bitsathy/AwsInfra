@@ -1,6 +1,6 @@
 resource "aws_launch_template" "main" {
   name_prefix   = var.launch_template_name_prefix
-  image_id      = var.ami_id
+  image_id      = var.search_ami ? data.aws_ami.amazon_linux.id : var.ami_id
   instance_type = var.instance_type
 
   iam_instance_profile {
@@ -44,5 +44,22 @@ resource "aws_launch_template" "main" {
 
   lifecycle {
     create_before_destroy = true
+  }
+}
+
+
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+
+  owners = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = [var.ami_search_string]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
   }
 }

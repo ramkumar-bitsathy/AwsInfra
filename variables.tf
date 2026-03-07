@@ -32,6 +32,14 @@ variable "ami_id" {
   type        = string
 }
 
+variable "search_ami"{
+  type = bool
+}
+
+variable "ami_search_string"{
+  type = string
+}
+
 variable "instance_type" {
   description = "Instance type for the launch template"
   type        = string
